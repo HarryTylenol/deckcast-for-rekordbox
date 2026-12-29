@@ -1,34 +1,42 @@
+<img src="docs/icon.svg" width="96" alt="">
+
 # DeckCast for rekordbox
 
-macOS용 OBS Studio 소스 플러그인입니다. rekordbox의 두 덱을 위아래로 배치하고 곡명, 아티스트, BPM, 키, 남은 시간과 움직이는 파형을 표시합니다. 화면 캡처나 별도의 서버 없이 OBS 안에서 동작합니다.
+[English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
 
-![OBS 미리보기에서 DJ 장비 영상 위에 표시된 두 덱의 곡 정보와 파형](docs/obs-preview.jpg)
+DeckCast adds two stacked rekordbox decks to OBS Studio on macOS. Show track titles, artists, BPM, key, remaining time and scrolling waveforms over your camera feed. It runs inside OBS without screen capture or a separate server.
 
-*OBS 미리보기에서 캡처한 화면입니다. [오버레이만 보기](docs/deckcast.png)*
+![Two rekordbox decks over a DJ setup in the OBS preview](docs/obs-preview.jpg)
 
-## 빌드와 설치
+[View the overlay on its own](docs/deckcast.png)
 
-Apple Silicon, macOS 14 이상을 대상으로 합니다. OBS Studio 33.0.1과 rekordbox 7.3.0에서 테스트했습니다. `/Applications/OBS.app`, Xcode Command Line Tools, Python 3가 필요합니다. 첫 빌드에서 OBS Studio 33.0.1과 SIMDe 0.8.2의 공개 헤더를 내려받습니다.
+## Install
 
-1. 프로젝트 폴더에서 `bash build.sh test`를 실행합니다.
-2. 방송과 녹화를 마친 뒤 OBS를 종료합니다.
-3. `build/DeckCast.plugin`을 `~/Library/Application Support/obs-studio/plugins/`에 복사합니다. 이전 DeckScope.plugin이 있다면 먼저 플러그인 폴더 밖으로 옮깁니다. 두 버전은 기존 장면 호환을 위해 같은 소스 ID를 사용합니다.
-4. OBS를 다시 열고 macOS 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 OBS를 허용합니다. 이 권한은 OBS 전체에 부여되므로 신뢰하는 플러그인만 설치하세요.
+**Apple silicon · macOS 14 or later.** Tested with OBS Studio 33.0.1 and rekordbox 7.3.0.
 
-## 사용
+1. Download [DeckCast-0.1.2-macOS-arm64.zip](https://github.com/HarryTylenol/deckcast-for-rekordbox/releases/download/v0.1.2/DeckCast-0.1.2-macOS-arm64.zip) and unzip it in Finder. The plugin is ad hoc signed and has no Apple notarization. If macOS blocks it, you can build it locally using the instructions below.
+2. Finish streaming or recording and quit OBS. In Finder press **⇧⌘G**, paste `~/Library/Application Support/obs-studio/plugins/` and press Return. Create the `plugins` folder if necessary.
+3. Copy **DeckCast.plugin** into that folder. Move any previous DeckCast or DeckScope plugin out first. They share a source ID to keep existing scenes working.
+4. Allow OBS in **System Settings → Privacy & Security → Accessibility**, then reopen OBS. This grants access to all of OBS, so install only trusted plugins.
+5. In rekordbox select **PERFORMANCE → 2Deck Horizontal** and load analyzed local tracks. Keep both titles and clocks visible. In OBS choose **Sources → + → DeckCast for rekordbox · Decks 1 + 2**.
 
-1. rekordbox에서 PERFORMANCE → 2Deck Horizontal을 선택하고 분석한 로컬 곡을 로드합니다. 양쪽 곡명과 시간이 표시되도록 창을 유지합니다.
-2. OBS 소스의 + 메뉴에서 **DeckCast for rekordbox · Decks 1 + 2**를 선택합니다. 1920 × 360 소스이며 파형 범위는 4~16초입니다. 배경을 끄면 투명하게 합성할 수 있습니다.
-3. 60fps로 사용하려면 OBS 설정 → 비디오 → 공통 FPS 값에서 60을 선택합니다. 이 설정은 프로필 전체에 적용됩니다.
-4. 표시가 누락되면 소스 속성을 다시 열어 연결 상태를 확인합니다. 필요하면 rekordbox에서 내보낸 최신 컬렉션 XML을 지정하고 **라이브러리 다시 읽기**를 누릅니다.
+Properties and connection messages follow the OBS language. English is the default, with Korean and Japanese available.
 
-## 동작과 한계
+## Configure the overlay
 
-- macOS 접근성 API로 rekordbox 메인 창의 덱 제목과 재생 시각을 읽습니다. OBS 프레임 시각에 맞춰 파형을 그리고, 작은 시간 차이는 이동 속도로 보정합니다. 큰 위치 변화는 바로 반영합니다. 0.1초 단위 시계에 의존하므로 일시 정지, 스크래치, 탐색 직후 오차가 생길 수 있습니다.
-- 로컬 분석 경로는 `~/Library/Pioneer/rekordbox/share/PIONEER/USBANLZ`입니다. PWV5와 PQTZ를 읽고, 분석 파일을 특정할 수 없으면 XML에 있는 로컬 파일에서 파형을 계산합니다. 이 경우 그리드는 생략됩니다.
-- 기본 XML은 `~/Library/Pioneer/rekordbox/rekordbox.xml`입니다. XML이 없으면 분석 파일에서 고유한 파일명과 일치하는 제목을 찾습니다. 아티스트 태그가 없으면 해당 줄이 비어 있습니다. 긴 제목은 줄임표로 표시합니다.
-- 최소화, 4덱, 브라우저 전체 화면과 스트리밍 곡은 검증하지 않았습니다. 원본 파일과 데이터베이스에 쓰지 않으며 방송이나 녹화를 시작하지 않습니다.
+- The source measures 1920 × 360. Choose a waveform window of 4–16 seconds. Turn off **Translucent background** for a transparent overlay.
+- For 60 fps, choose **Settings → Video → Common FPS Values → 60**. This affects the whole OBS profile.
+- If a deck is missing, reopen source properties to refresh the connection status. Select a recent collection XML exported from rekordbox and click **Reload library** if needed.
 
-## 테스트
+## How it works and limitations
 
-`bash build.sh test`는 합성 데이터로 30·60fps에서 이동량을 비교하고 별도 libobs 환경에서 60fps로 두 덱을 180프레임 이상 렌더링합니다. 실제 라이브러리 테스트는 분석된 로컬 곡과 컬렉션 XML이 있을 때 `DECKCAST_TEST_LIBRARY=1 bash build.sh test`로 실행합니다. 이 경우 `build/preview.png`에 로컬 곡 정보가 들어갈 수 있습니다. 빌드 디렉터리 전체는 Git에서 제외됩니다.
+- DeckCast reads titles and playback times from the main rekordbox window via macOS Accessibility. It smooths small timing differences against the OBS frame clock and jumps to large position changes. The 0.1-second clock can cause brief errors after pauses, scratching or seeking.
+- It reads PWV5 waveforms and PQTZ beat grids from `~/Library/Pioneer/rekordbox/share/PIONEER/USBANLZ`. If analysis cannot be matched, it computes a waveform from the local file referenced by the XML, without a beat grid.
+- The default XML is `~/Library/Pioneer/rekordbox/rekordbox.xml`. Without it, DeckCast matches titles to unique filenames in the analysis data. Missing artist tags leave an empty line. Long titles are truncated.
+- Minimized windows, four decks, full-screen browser mode and streaming tracks are untested. DeckCast does not write to your tracks or database or start a stream or recording.
+
+## Build and test
+
+Install OBS at `/Applications/OBS.app`, Xcode Command Line Tools and Python 3. Run `bash build.sh test` from the repository root. The first build downloads public headers for OBS Studio 33.0.1 and SIMDe 0.8.2. Install `build/DeckCast.plugin` starting at step 2 above.
+
+Tests check movement at 30 and 60 fps, render at least 180 dual-deck frames in libobs at 60 fps and verify localized controls. With analyzed local tracks and a collection XML, run `DECKCAST_TEST_LIBRARY=1 bash build.sh test`. The ignored `build/preview.png` may then contain your track information.

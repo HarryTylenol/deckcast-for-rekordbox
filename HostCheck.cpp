@@ -3,7 +3,9 @@
 #include <cassert>
 #include <string>
 int main(int argc,char **argv){
-    assert(argc==2);assert(obs_startup("en-US",nullptr,nullptr));
+    assert(argc==2 || argc==3);
+    std::string locale=argc==3?argv[2]:"en-US";
+    assert(obs_startup(locale.c_str(),nullptr,nullptr));
     obs_video_info vi{};
     vi.graphics_module="/Applications/OBS.app/Contents/Frameworks/libobs-opengl.dylib";
     vi.fps_num=60;vi.fps_den=1;
@@ -22,6 +24,9 @@ int main(int argc,char **argv){
     assert(source&&obs_source_get_width(source)==1920&&obs_source_get_height(source)==360);
     auto prop=obs_source_properties(source);
     assert(prop&&obs_properties_get(prop,"xml")&&obs_properties_get(prop,"span"));
+    std::string label=obs_property_description(obs_properties_get(prop,"reload"));
+    assert(label==(locale=="ko-KR"?"라이브러리 다시 읽기":locale=="ja-JP"?"ライブラリを再読み込み":"Reload library"));
+    fprintf(stderr,"%s: %s\n",locale.c_str(),label.c_str());
     obs_properties_destroy(prop);
     fprintf(stderr,"libobs OK: %s (1920x360) settings OK\n",name);
     obs_source_release(source);obs_shutdown();

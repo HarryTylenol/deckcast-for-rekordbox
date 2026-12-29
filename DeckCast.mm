@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include <obs-module.h>
 #include "Painter.h"
+#include "Messages.h"
 #include <condition_variable>
 OBS_DECLARE_MODULE()
 MODULE_EXPORT const char *obs_module_name(void){return "DeckCast for rekordbox";}
@@ -13,7 +14,8 @@ struct Source{
     std::mutex lock;
     std::condition_variable cv;
     Lanes frame;
-    NSString *status=@"OBS 미리보기에서 소스를 표시하세요.";
+    const ui::Language lang=ui::language();
+    NSString *status=ui::Show(lang);
     NSString *xml=nil;
     std::atomic<int> generation=0;
     std::thread worker;
@@ -57,15 +59,15 @@ struct Source{
         while(!stop)@autoreleasepool{
             @try{
                 if(!visible){
-                    submit(@"소스가 숨겨져 있습니다.");app=nil;pid=0;refresh=check=0;lanes={};
+                    submit(ui::Hidden(lang));app=nil;pid=0;refresh=check=0;lanes={};
                     fields[0]=fields[1]=Fields{};wait(600);continue;
                 }
                 if(!AXIsProcessTrusted()){
-                    submit(@"시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 OBS를 허용하세요.");
+                    submit(ui::Access(lang));
                     wait(1200);continue;
                 }
                 if(current!=generation){
-                    submit(@"라이브러리를 읽는 중입니다.");
+                    submit(ui::Reading(lang));
                     NSString *p;
                     {std::lock_guard<std::mutex> guard(lock);current=generation;p=xml;}
                     lib=[DSKLibrary new];
@@ -73,7 +75,7 @@ struct Source{
                         lib=[DSKLibrary new];
                     indexAnalysis(lib,stop);lanes={};refresh=0;
                     if(!lib.tracks.count){
-                        submit(@"rekordbox에서 내보낸 컬렉션 XML을 선택하세요.");current=-1;wait(3000);continue;
+                        submit(ui::SelectXML(lang));current=-1;wait(3000);continue;
                     }
                 }
                 if(!app||nowSec()>=check){
@@ -82,7 +84,7 @@ struct Source{
                     if(!rb||rb.terminated){
                         app=nil;pid=0;refresh=0;lanes={};
                         fields[0]=fields[1]=Fields{};
-                        submit(@"rekordbox 실행 대기 중");wait(900);continue;
+                        submit(ui::Waiting(lang));wait(900);continue;
                     }
                     if(pid!=rb.processIdentifier){
                         pid=rb.processIdentifier;app=CFBridgingRelease(AXUIElementCreateApplication(pid));
@@ -94,7 +96,7 @@ struct Source{
                     id win=attr(app,kAXMainWindowAttribute);
                     Items labels[2];CGRect window=CGRectZero;int budget=1900;
                     if(!win||!readTree(win,window,labels,0,budget,nowSec()+.65)){
-                        submit(@"rekordbox 메인 창을 읽을 수 없습니다. PERFORMANCE 창을 확인하세요.");wait(700);continue;
+                        submit(ui::Window(lang));wait(700);continue;
                     }
                     for(int i=0;i<2;i++)fields[i]=bindDeck(labels[i],lib);
                     refresh=nowSec()+((fields[0].song&&fields[1].song)?3.:1.25);
@@ -105,7 +107,7 @@ struct Source{
                     if(!f.song){v={};continue;}
                     if(![norm(f.title.refresh()) isEqual:norm(f.title.s)]){v={};refresh=0;continue;}
                     if(v.song!=f.song){
-                        v={};clocks[i]={};submit(@"파형을 준비하고 있습니다.",lanes);
+                        v={};clocks[i]={};submit(ui::Preparing(lang),lanes);
                         v.song=f.song;v.wave=std::make_shared<Wave>(loadWave(f.song,lib,stop));
                     }
                     hits++;
@@ -123,13 +125,13 @@ struct Source{
                     ready++;
                 }
                 if(visible && current==generation){
-                    NSString *msg=ready?[NSString stringWithFormat:@"덱 %d개 연결됨 · 곡과 파형을 찾았습니다.",ready]:
-                      hits?@"분석 데이터 또는 XML의 로컬 파일 경로를 확인하세요.":@"PERFORMANCE → 2Deck Horizontal에서 분석된 곡을 로드하세요.";
+                    NSString *msg=ready?[NSString stringWithFormat:ui::Connected(lang),ready]:
+                      hits?ui::Files(lang):ui::Load(lang);
                     submit(msg,lanes);
                 }
                 wait(ready?32:250);
             }@catch(NSException *e){
-                submit(@"입력 정보를 읽지 못했습니다. 다시 연결합니다.");app=nil;pid=0;lanes={};refresh=0;wait(1200);
+                submit(ui::Retry(lang));app=nil;pid=0;lanes={};refresh=0;wait(1200);
             }
         }
     }
@@ -151,14 +153,15 @@ struct Source{
 };
 static obs_properties_t *properties(void *ptr){
     @autoreleasepool{
+        const auto lang=ui::language();
         auto p=obs_properties_create();
-        NSString *state=@"설정 창을 다시 열면 연결 상태가 갱신됩니다.";
+        NSString *state=ui::Refresh(lang);
         if(ptr){auto &s=*(Source*)ptr;std::lock_guard<std::mutex> guard(s.lock);state=s.status;}
         obs_properties_add_text(p,"state",state.UTF8String,OBS_TEXT_INFO);
-        obs_properties_add_path(p,"xml","rekordbox 컬렉션 XML",OBS_PATH_FILE,"rekordbox XML (*.xml)",nullptr);
-        obs_properties_add_int_slider(p,"span","파형 범위 (초)",4,16,1);
-        obs_properties_add_bool(p,"background","반투명 배경");
-        obs_properties_add_button2(p,"reload","라이브러리 다시 읽기",[](obs_properties_t*,obs_property_t*,void *ptr){
+        obs_properties_add_path(p,"xml",ui::XML(lang).UTF8String,OBS_PATH_FILE,"rekordbox XML (*.xml)",nullptr);
+        obs_properties_add_int_slider(p,"span",ui::Span(lang).UTF8String,4,16,1);
+        obs_properties_add_bool(p,"background",ui::Background(lang).UTF8String);
+        obs_properties_add_button2(p,"reload",ui::Reload(lang).UTF8String,[](obs_properties_t*,obs_property_t*,void *ptr){
             if(ptr){auto &s=*(Source*)ptr;s.generation++;s.cv.notify_all();}return true;
         },ptr);
         return p;
