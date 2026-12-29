@@ -14,7 +14,7 @@ DeckCastはmacOS版OBS Studioでrekordboxの2つのデッキを上下に表示�
 
 **Appleシリコン搭載Mac・macOS 14以降**が対象です。OBS Studio 33.0.1とrekordbox 7.3.0で動作を確認しました。
 
-1. [DeckCast-0.1.2-macOS-arm64.zip](https://github.com/HarryTylenol/deckcast-for-rekordbox/releases/download/v0.1.2/DeckCast-0.1.2-macOS-arm64.zip) をダウンロードし、Finderで展開します。プラグインはアドホック署名済みで、Appleの公証は受けていません。macOSにブロックされた場合は、下記の手順でビルドできます。
+1. [DeckCast-0.1.3-macOS-arm64.zip](https://github.com/HarryTylenol/deckcast-for-rekordbox/releases/download/v0.1.3/DeckCast-0.1.3-macOS-arm64.zip) をダウンロードし、Finderで展開します。プラグインはアドホック署名済みで、Appleの公証は受けていません。macOSにブロックされた場合は、下記の手順でビルドできます。
 2. 配信や録画を終了してからOBSを終了します。Finderで **⇧⌘G** を押し、`~/Library/Application Support/obs-studio/plugins/` を貼り付けてReturnを押します。`plugins` フォルダがなければ作成します。
 3. **DeckCast.plugin** をこのフォルダにコピーします。既存のDeckCastやDeckScopeは先にフォルダの外に移してください。既存のシーンとの互換性を保つため、同じソースIDを使っています。
 4. **システム設定 → プライバシーとセキュリティ → アクセシビリティ** でOBSを許可し、OBSを開き直します。権限はOBS全体に適用されるため、信頼できるプラグインだけを使用してください。

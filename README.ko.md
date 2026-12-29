@@ -14,7 +14,7 @@ macOS용 OBS Studio 소스 플러그인입니다. rekordbox의 두 덱을 위아
 
 **Apple Silicon · macOS 14 이상**에서 사용할 수 있습니다. OBS Studio 33.0.1과 rekordbox 7.3.0에서 테스트했습니다.
 
-1. [DeckCast-0.1.2-macOS-arm64.zip](https://github.com/HarryTylenol/deckcast-for-rekordbox/releases/download/v0.1.2/DeckCast-0.1.2-macOS-arm64.zip) 파일을 내려받아 Finder에서 압축을 풉니다. 플러그인은 임시 서명되어 있고 Apple 공증은 받지 않았습니다. macOS가 로드를 차단하면 아래 방법으로 직접 빌드할 수 있습니다.
+1. [DeckCast-0.1.3-macOS-arm64.zip](https://github.com/HarryTylenol/deckcast-for-rekordbox/releases/download/v0.1.3/DeckCast-0.1.3-macOS-arm64.zip) 파일을 내려받아 Finder에서 압축을 풉니다. 플러그인은 임시 서명되어 있고 Apple 공증은 받지 않았습니다. macOS가 로드를 차단하면 아래 방법으로 직접 빌드할 수 있습니다.
 2. 방송과 녹화를 마친 뒤 OBS를 종료합니다. Finder에서 **⇧⌘G**를 누르고 `~/Library/Application Support/obs-studio/plugins/`를 붙여 넣은 뒤 Return을 누릅니다. `plugins` 폴더가 없으면 만듭니다.
 3. **DeckCast.plugin**을 이 폴더에 복사합니다. 기존 DeckCast 또는 DeckScope 플러그인은 먼저 폴더 밖으로 옮깁니다. 기존 장면 호환을 위해 같은 소스 ID를 사용합니다.
 4. **시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용**에서 OBS를 허용하고 OBS를 다시 엽니다. 이 권한은 OBS 전체에 적용되므로 신뢰하는 플러그인만 설치하세요.

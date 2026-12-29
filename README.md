@@ -14,7 +14,7 @@ DeckCast adds two stacked rekordbox decks to OBS Studio on macOS. Show track tit
 
 **Apple silicon · macOS 14 or later.** Tested with OBS Studio 33.0.1 and rekordbox 7.3.0.
 
-1. Download [DeckCast-0.1.2-macOS-arm64.zip](https://github.com/HarryTylenol/deckcast-for-rekordbox/releases/download/v0.1.2/DeckCast-0.1.2-macOS-arm64.zip) and unzip it in Finder. The plugin is ad hoc signed and has no Apple notarization. If macOS blocks it, you can build it locally using the instructions below.
+1. Download [DeckCast-0.1.3-macOS-arm64.zip](https://github.com/HarryTylenol/deckcast-for-rekordbox/releases/download/v0.1.3/DeckCast-0.1.3-macOS-arm64.zip) and unzip it in Finder. The plugin is ad hoc signed and has no Apple notarization. If macOS blocks it, you can build it locally using the instructions below.
 2. Finish streaming or recording and quit OBS. In Finder press **⇧⌘G**, paste `~/Library/Application Support/obs-studio/plugins/` and press Return. Create the `plugins` folder if necessary.
 3. Copy **DeckCast.plugin** into that folder. Move any previous DeckCast or DeckScope plugin out first. They share a source ID to keep existing scenes working.
 4. Allow OBS in **System Settings → Privacy & Security → Accessibility**, then reopen OBS. This grants access to all of OBS, so install only trusted plugins.
