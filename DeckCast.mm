@@ -121,7 +121,7 @@ struct Source{
                     if(position< -2||position>v.wave->duration+2){v={};refresh=0;continue;}
                     v.bpm=f.bpm();v.keyText=f.key.refresh();if(!v.keyText.length)v.keyText=f.song.keyText;
                     v.stamp=acquired;
-                    v.position=clocks[i].sample(position,v.stamp,v.bpm,v.song.bpm);v.rate=clocks[i].rate;
+                    v.position=clocks[i].sample(position,v.stamp,v.bpm,f.originalBpm());v.rate=clocks[i].rate;
                     ready++;
                 }
                 if(visible && current==generation){

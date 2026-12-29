@@ -126,6 +126,26 @@ int main(){@autoreleasepool{
     realDeck.push_back(mock(@"00:10",50,185));
     auto observed=bindDeck(realDeck,lib);
     assert(observed.song==samples[0] && [observed.clockText() isEqual:@"00:17.6"]);
+    // A tempo change updates the editable value, not the static track BPM.
+    auto tempoLib=[DSKLibrary new];
+    auto track=[DSKSong new];track.title=@"Tempo fixture";
+    [tempoLib add:track alias:track.title];
+    Items pitched={mock(track.title,55,76),mock(@"00:12.3",790,91),mock(@"160.00",420,91),
+                   mock(@" 161.80",650,320)};
+    pitched.front().header=true;
+    pitched.back().liveTempo=true;
+    auto deck=bindDeck(pitched,tempoLib);
+    assert(deck.song==track && deck.originalBpm()==160 && deck.bpm()==161.8);
+    deck.liveTempo.s=@" 168,00";
+    assert(deck.bpm()==168 && deck.originalBpm()==160);
+    Cursor pitchedCursor;
+    pitchedCursor.sample(0,0,deck.bpm(),deck.originalBpm());
+    pitchedCursor.sample(.1,.095,deck.bpm(),deck.originalBpm());
+    assert(fabs(pitchedCursor.rate-1.05)<.001);
+    deck.liveTempo.s=@"";
+    assert(deck.bpm()==160);
+    deck.tempo.s=@"160";deck.tempoFrac.s=@".9";
+    assert(deck.bpm()==160.9);
     Lanes lanes;
     for(int i=0;i<2;++i){
         DSKSong *song=samples[i];

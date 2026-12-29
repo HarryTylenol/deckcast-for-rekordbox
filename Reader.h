@@ -21,13 +21,14 @@ struct Item{
     __strong NSString *s;
     CGRect rect;
     int field;
-    bool header=false;
+    bool header=false,liveTempo=false;
     NSString *refresh()const{
         if(!ref)return s;
         return stringValue(attr(ref,(CFStringRef)keys[field]));
     }
 };
 using Items=std::vector<Item>;
+static double bpmValue(NSString *s);
 static bool readTree(id element,CGRect &window,Items out[2],int depth,int &limit,double deadline){
     if(!element||depth>28||--limit<0||nowSec()>deadline)return false;
     static NSArray *attrs=@[(__bridge NSString*)kAXRoleAttribute,(__bridge NSString*)kAXPositionAttribute,(__bridge NSString*)kAXSizeAttribute,(__bridge NSString*)kAXValueAttribute,(__bridge NSString*)kAXTitleAttribute,(__bridge NSString*)kAXDescriptionAttribute,(__bridge NSString*)kAXChildrenAttribute];
@@ -36,7 +37,7 @@ static bool readTree(id element,CGRect &window,Items out[2],int depth,int &limit
     NSArray *v=CFBridgingRelease(raw);if(v.count!=7)return false;
     NSString *role=stringValue(v[0]);
     // Library rows are not deck labels. Excluding them also bounds IPC cost independently of collection size.
-    static NSSet *ignored=[NSSet setWithArray:@[@"AXTable",@"AXOutline",@"AXRow",@"AXCell",@"AXMenuBar",@"AXMenu",@"AXList",@"AXTextField",@"AXTextArea",@"AXScrollBar",@"AXToolbar"]];
+    static NSSet *ignored=[NSSet setWithArray:@[@"AXTable",@"AXOutline",@"AXRow",@"AXCell",@"AXMenuBar",@"AXMenu",@"AXList",@"AXScrollBar",@"AXToolbar"]];
     if([ignored containsObject:role])return true;
     CGRect r=CGRectZero;
     if(CFGetTypeID((__bridge CFTypeRef)v[1])==AXValueGetTypeID())AXValueGetValue((__bridge AXValueRef)v[1],kAXValueTypeCGPoint,&r.origin);
@@ -45,6 +46,17 @@ static bool readTree(id element,CGRect &window,Items out[2],int depth,int &limit
     if(!CGRectIsEmpty(r)){
         if(!CGRectIntersectsRect(window,r)||CGRectGetMinY(r)>window.origin.y+.78*window.size.height)return true;
         int side=CGRectGetMidX(r)<CGRectGetMidX(window)?0:1;
+        // rekordbox 7 exposes the pitch-adjusted BPM as an editable AX value
+        // below the header. Keep it separate from title, clock and key candidates.
+        if([role isEqual:@"AXTextArea"] || [role isEqual:@"AXTextField"]){
+            NSString *value=stringValue(v[3]);
+            if(r.size.height<130 && r.size.width<window.size.width*.25 && bpmValue(value)>0){
+                NSString *help=stringValue(attr(element,kAXHelpAttribute));
+                if([help localizedCaseInsensitiveContainsString:@"BPM"])
+                    out[side].push_back({element,value,r,3,false,true});
+            }
+            return true;
+        }
         // In rekordbox 7 each track title is the text immediately before
         // its artwork. MASTER, pad letters and deck numbers can be song names too.
         if([role isEqual:@"AXImage"] && !out[side].empty()){
@@ -85,7 +97,7 @@ static double bpmValue(NSString *s){
 }
 struct Fields{
     DSKSong *song=nil;
-    Item title={},clock={},frac={},tempo={},key={},tempoFrac={};
+    Item title={},clock={},frac={},tempo={},key={},tempoFrac={},liveTempo={};
     NSString *clockText()const{
         NSString *t=clean(clock.refresh());
         if(frac.s.length && [t rangeOfString:@"."].location==NSNotFound){
@@ -100,20 +112,22 @@ struct Fields{
         }
         return t;
     }
-    double bpm()const{
+    double headerBpm()const{
         NSString *t=clean(tempo.refresh());
         if(tempoFrac.s.length && ![t containsString:@"."]){
             NSString *f=clean(tempoFrac.refresh());
-            // Seconds and tenths are separate AX elements. Avoid reading
-            // 12.9 -> 12.0 at the instant of a seconds rollover.
-            if(f.length && ([f isEqual:@".0"] || [f isEqual:@".9"])){
-                NSString *check=clean(clock.refresh());
-                if(check.length && ![check isEqual:t]){ t=check;f=clean(frac.refresh()); }
-            }
             if([f hasPrefix:@"."])t=[t stringByAppendingString:f];
         }
-        double b=bpmValue(t);
-        return b>0 ? b:song.bpm;
+        return bpmValue(t);
+    }
+    double originalBpm()const{
+        return song.bpm>0?song.bpm:headerBpm();
+    }
+    double bpm()const{
+        double live=bpmValue(liveTempo.refresh());
+        if(live>0)return live;
+        double header=headerBpm();
+        return header>0?header:song.bpm;
     }
 };
 static DSKSong *match(DSKLibrary *lib,const Item& i,const Items& items){
@@ -151,7 +165,7 @@ static Fields bindDeck(const Items& arr,DSKLibrary *lib){
         Item frac=fractional(c,arr);
         if(!frac.s && ![clean(c.s) containsString:@"."])continue;
         for(auto &j:arr){
-            if(anchored&&!j.header)continue;
+            if(j.liveTempo || (anchored&&!j.header))continue;
             if(!anchored && (j.rect.size.width<50 || j.s.length<2 || [norm(j.s) isEqual:@"not loaded."]))continue;
             if(&j==&c || CGRectGetMinX(j.rect)>=CGRectGetMinX(c.rect))continue;
             DSKSong *song=match(lib,j,arr);if(!song)continue;
@@ -183,6 +197,11 @@ static Fields bindDeck(const Items& arr,DSKLibrary *lib){
     static NSRegularExpression *kp=[NSRegularExpression regularExpressionWithPattern:@"^(?:[A-G][#♯♭b]?m?|(?:[1-9]|1[012])[AB])$" options:0 error:nil];
     best=-1e6;double keyScore=-1e6;
     for(auto &j:arr){
+        if(j.liveTempo){
+            if(!result.liveTempo.s || fabs(CGRectGetMidY(j.rect)-CGRectGetMidY(result.clock.rect))<
+                fabs(CGRectGetMidY(result.liveTempo.rect)-CGRectGetMidY(result.clock.rect)))result.liveTempo=j;
+            continue;
+        }
         double dist=fabs(CGRectGetMidY(j.rect)-CGRectGetMidY(result.clock.rect));
         if(dist>45 || CGRectEqualToRect(j.rect,result.title.rect))continue;
         if([kp numberOfMatchesInString:j.s options:0 range:NSMakeRange(0,j.s.length)] && (j.s.length>1 || [j.s isEqual:result.song.keyText])){
