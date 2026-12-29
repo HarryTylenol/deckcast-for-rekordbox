@@ -1,0 +1,14 @@
+/build/
+*.plugin/
+*.dSYM/
+*.log
+*.xml
+*.DAT
+*.EXT
+*.wav
+*.mp3
+*.flac
+.DS_Store
+__pycache__/
+.env
+.env.*
