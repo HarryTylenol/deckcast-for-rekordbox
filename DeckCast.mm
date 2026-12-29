@@ -119,7 +119,7 @@ struct Source{
                     if(!std::isfinite(t)){refresh=0;v={};continue;}
                     double position=remaining?v.wave->duration-t:t;
                     if(position< -2||position>v.wave->duration+2){v={};refresh=0;continue;}
-                    v.bpm=f.bpm();v.keyText=f.key.refresh();if(!v.keyText.length)v.keyText=f.song.keyText;
+                    v.bpm=f.bpm();v.keyText=f.currentKey();
                     v.stamp=acquired;
                     v.position=clocks[i].sample(position,v.stamp,v.bpm,f.originalBpm());v.rate=clocks[i].rate;
                     ready++;

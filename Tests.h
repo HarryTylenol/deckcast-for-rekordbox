@@ -146,6 +146,22 @@ int main(){@autoreleasepool{
     assert(deck.bpm()==160);
     deck.tempo.s=@"160";deck.tempoFrac.s=@".9";
     assert(deck.bpm()==160.9);
+    track.keyText=@"Dm";
+    pitched.push_back(mock(@"Dm",500,90));
+    pitched.push_back(mock(@"E",945,96,27));
+    pitched.back().liveKey=true;
+    pitched.push_back(mock(@"A",850,280,27)); // unrelated pad
+    pitched.back().liveKey=true;
+    auto shifted=bindDeck(pitched,tempoLib);
+    assert([shifted.currentKey() isEqual:@"E"]);
+    for(NSString *value in @[@"F#m",@"B♭m",@"12A",@"Dm"]){
+        shifted.liveKey.s=value;
+        assert([shifted.currentKey() isEqual:value]);
+    }
+    shifted.liveKey.s=@"±0";
+    assert([shifted.currentKey() isEqual:@"Dm"]);
+    shifted.key.s=@"";
+    assert([shifted.currentKey() isEqual:track.keyText]);
     Lanes lanes;
     for(int i=0;i<2;++i){
         DSKSong *song=samples[i];
@@ -177,7 +193,7 @@ int main(){@autoreleasepool{
         auto t=timeValue(view.clockText(),rem);
         assert(rem==(i==0) && fabs(t-(i?42.4:53.4))<.001);
         assert(fabs(view.bpm()-168.10)<.001);
-        assert([view.key.refresh() isEqual:@"Fm"]);
+        assert([view.currentKey() isEqual:@"Fm"]);
         lanes[i]={song,song.keyText,w,rem?w->duration-t:t,1,1,song.bpm};
         if(useLibrary){auto backup=localWave(song,stop);assert(backup.samples.size()>10000);}
     }

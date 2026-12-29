@@ -21,13 +21,18 @@ struct Item{
     __strong NSString *s;
     CGRect rect;
     int field;
-    bool header=false,liveTempo=false;
+    bool header=false,liveTempo=false,liveKey=false;
     NSString *refresh()const{
         if(!ref)return s;
         return stringValue(attr(ref,(CFStringRef)keys[field]));
     }
 };
 using Items=std::vector<Item>;
+static bool isDeckKey(NSString *value){
+    if(!value.length || value.length>4)return false;
+    static NSRegularExpression *kp=[NSRegularExpression regularExpressionWithPattern:@"^(?:[A-G][#♯♭b]?m?|(?:[1-9]|1[012])[AB])$" options:0 error:nil];
+    return [kp numberOfMatchesInString:value options:0 range:NSMakeRange(0,value.length)]==1;
+}
 static double bpmValue(NSString *s);
 static bool readTree(id element,CGRect &window,Items out[2],int depth,int &limit,double deadline){
     if(!element||depth>28||--limit<0||nowSec()>deadline)return false;
@@ -46,6 +51,10 @@ static bool readTree(id element,CGRect &window,Items out[2],int depth,int &limit
     if(!CGRectIsEmpty(r)){
         if(!CGRectIntersectsRect(window,r)||CGRectGetMinY(r)>window.origin.y+.78*window.size.height)return true;
         int side=CGRectGetMidX(r)<CGRectGetMidX(window)?0:1;
+        // Current Key is a button next to the deck clock. Its AXTitle changes
+        // with Key Shift and Key Sync, while the static label stays original.
+        if([role isEqual:@"AXButton"] && isDeckKey(stringValue(v[4])))
+            out[side].push_back({element,stringValue(v[4]),r,4,false,false,true});
         // rekordbox 7 exposes the pitch-adjusted BPM as an editable AX value
         // below the header. Keep it separate from title, clock and key candidates.
         if([role isEqual:@"AXTextArea"] || [role isEqual:@"AXTextField"]){
@@ -97,7 +106,13 @@ static double bpmValue(NSString *s){
 }
 struct Fields{
     DSKSong *song=nil;
-    Item title={},clock={},frac={},tempo={},key={},tempoFrac={},liveTempo={};
+    Item title={},clock={},frac={},tempo={},key={},tempoFrac={},liveTempo={},liveKey={};
+    NSString *currentKey()const{
+        NSString *value=clean(liveKey.refresh());
+        if(isDeckKey(value))return value;
+        value=clean(key.refresh());
+        return isDeckKey(value)?value:song.keyText;
+    }
     NSString *clockText()const{
         NSString *t=clean(clock.refresh());
         if(frac.s.length && [t rangeOfString:@"."].location==NSNotFound){
@@ -165,7 +180,7 @@ static Fields bindDeck(const Items& arr,DSKLibrary *lib){
         Item frac=fractional(c,arr);
         if(!frac.s && ![clean(c.s) containsString:@"."])continue;
         for(auto &j:arr){
-            if(j.liveTempo || (anchored&&!j.header))continue;
+            if(j.liveTempo || j.liveKey || (anchored&&!j.header))continue;
             if(!anchored && (j.rect.size.width<50 || j.s.length<2 || [norm(j.s) isEqual:@"not loaded."]))continue;
             if(&j==&c || CGRectGetMinX(j.rect)>=CGRectGetMinX(c.rect))continue;
             DSKSong *song=match(lib,j,arr);if(!song)continue;
@@ -194,7 +209,6 @@ static Fields bindDeck(const Items& arr,DSKLibrary *lib){
             result.clock=other;result.frac=frac;break;
         }
     }
-    static NSRegularExpression *kp=[NSRegularExpression regularExpressionWithPattern:@"^(?:[A-G][#♯♭b]?m?|(?:[1-9]|1[012])[AB])$" options:0 error:nil];
     best=-1e6;double keyScore=-1e6;
     for(auto &j:arr){
         if(j.liveTempo){
@@ -204,7 +218,14 @@ static Fields bindDeck(const Items& arr,DSKLibrary *lib){
         }
         double dist=fabs(CGRectGetMidY(j.rect)-CGRectGetMidY(result.clock.rect));
         if(dist>45 || CGRectEqualToRect(j.rect,result.title.rect))continue;
-        if([kp numberOfMatchesInString:j.s options:0 range:NSMakeRange(0,j.s.length)] && (j.s.length>1 || [j.s isEqual:result.song.keyText])){
+        if(j.liveKey){
+            double dx=CGRectGetMinX(j.rect)-CGRectGetMinX(result.clock.rect);
+            if(dist<=24 && dx>=0 && dx<360 &&
+               (!result.liveKey.s || dx<CGRectGetMinX(result.liveKey.rect)-CGRectGetMinX(result.clock.rect)))
+                result.liveKey=j;
+            continue;
+        }
+        if(isDeckKey(j.s) && (j.s.length>1 || [j.s isEqual:result.song.keyText])){
             double v=([j.s isEqual:result.song.keyText]?100:0)+(j.s.length>1?50:0)-dist*.1+j.rect.size.height;
             if(v>keyScore){keyScore=v;result.key=j;}
         }
