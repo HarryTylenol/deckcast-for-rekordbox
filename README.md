@@ -14,7 +14,7 @@ DeckCast adds two stacked rekordbox decks to OBS Studio on macOS and Windows (x6
 
 ### Windows x64 preview
 
-[Install and check the overlay](windows/INSTALL.md#english) · [Build the ZIP](windows/BUILD.md)
+[Download Windows x64 preview](https://github.com/HarryTylenol/deckcast-for-rekordbox/releases/download/v0.1.4-preview.1/DeckCast-Windows-x64-preview.zip) · [Install and check the overlay](windows/INSTALL.md#english) · [Build the ZIP](windows/BUILD.md)
 
 The preview targets OBS Studio 33.0.1 x64. It uses Windows UI Automation and requires local DAT and EXT analysis files with unique filenames. Live Windows integration is unverified. The v0.1.3 release is macOS only.
 

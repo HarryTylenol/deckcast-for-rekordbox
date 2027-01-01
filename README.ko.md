@@ -14,7 +14,7 @@ macOS와 Windows(x64 프리뷰)용 OBS Studio 소스 플러그인입니다. reko
 
 ### Windows x64 프리뷰
 
-[설치 및 동작 확인](windows/INSTALL.md#한국어) · [ZIP 빌드](windows/BUILD.md)
+[Windows x64 프리뷰 다운로드](https://github.com/HarryTylenol/deckcast-for-rekordbox/releases/download/v0.1.4-preview.1/DeckCast-Windows-x64-preview.zip) · [설치 및 동작 확인](windows/INSTALL.md#한국어) · [ZIP 빌드](windows/BUILD.md)
 
 OBS Studio 33.0.1 x64용입니다. Windows UI Automation을 사용하며 파일명이 고유한 로컬 곡의 DAT 및 EXT 분석 파일이 필요합니다. Windows 실기기 연결은 아직 검증하지 않았습니다. 기존 v0.1.3 릴리스는 macOS 전용입니다.
 

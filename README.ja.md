@@ -14,7 +14,7 @@ DeckCastはmacOS版およびWindows版（x64プレビュー）のOBS Studioでre
 
 ### Windows x64 プレビュー
 
-[インストールと動作確認](windows/INSTALL.md#日本語) · [ZIPのビルド](windows/BUILD.md)
+[Windows x64 プレビューをダウンロード](https://github.com/HarryTylenol/deckcast-for-rekordbox/releases/download/v0.1.4-preview.1/DeckCast-Windows-x64-preview.zip) · [インストールと動作確認](windows/INSTALL.md#日本語) · [ZIPのビルド](windows/BUILD.md)
 
 OBS Studio 33.0.1 x64向けです。Windows UI Automationを使用し、ファイル名が重複しないローカル楽曲のDATとEXT解析ファイルが必要です。Windows実機での接続は未検証です。v0.1.3はmacOS専用です。
 
