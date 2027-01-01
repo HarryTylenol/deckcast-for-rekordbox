@@ -4,13 +4,21 @@
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
 
-DeckCastはmacOS版OBS Studioでrekordboxの2つのデッキを上下に表示するソースプラグインです。カメラ映像に曲名、アーティスト、BPM、キー、残り時間、スクロールする波形を重ねられます。画面キャプチャや別のサーバーは不要です。
+DeckCastはmacOS版およびWindows版（x64プレビュー）のOBS Studioでrekordboxの2つのデッキを上下に表示するソースプラグインです。カメラ映像に曲名、アーティスト、BPM、キー、残り時間、スクロールする波形を重ねられます。画面キャプチャや別のサーバーは不要です。
 
 ![DJ機材の映像に2つのデッキを重ねたOBSのプレビュー](docs/obs-preview.jpg)
 
 [オーバーレイのみを見る](docs/deckcast.png)
 
 ## インストール
+
+### Windows x64 プレビュー
+
+[インストールと動作確認](windows/INSTALL.md#日本語) · [ZIPのビルド](windows/BUILD.md)
+
+OBS Studio 33.0.1 x64向けです。Windows UI Automationを使用し、ファイル名が重複しないローカル楽曲のDATとEXT解析ファイルが必要です。Windows実機での接続は未検証です。v0.1.3はmacOS専用です。
+
+### macOS
 
 **Appleシリコン搭載Mac・macOS 14以降**が対象です。OBS Studio 33.0.1とrekordbox 7.3.0で動作を確認しました。
 

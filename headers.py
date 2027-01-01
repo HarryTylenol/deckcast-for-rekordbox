@@ -15,7 +15,7 @@ def fetch(name):
             return set()
         p.parent.mkdir(exist_ok=True,parents=True)
         p.write_bytes(result.stdout)
-    return {posixpath.normpath(posixpath.join(posixpath.dirname(name),v)) for v in re.findall(r'^\s*#\s*include\s*"([\w./-]+\.h)"',p.read_text(),re.M)}
+    return {posixpath.normpath(posixpath.join(posixpath.dirname(name),v)) for v in re.findall(r'^\s*#\s*include\s*"([\w./-]+\.h)"',p.read_text(encoding='utf-8'),re.M)}
 todo={'obs-module.h','simde/x86/sse2.h'}
 seen=set()
 with ThreadPoolExecutor(5) as pool:

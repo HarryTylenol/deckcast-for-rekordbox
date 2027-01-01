@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
+#include "Waveform.h"
 #import <Cocoa/Cocoa.h>
 #import <AVFoundation/AVFoundation.h>
 #include <algorithm>
@@ -63,9 +64,6 @@ static NSString *analysisRoot(){return [@"~/Library/Pioneer/rekordbox/share/PION
     return [p parse] && _tracks.count;
 }
 @end
-static uint32_t be32(const uint8_t* p){
-    return (uint32_t(p[0])<<24)|(uint32_t(p[1])<<16)|(uint32_t(p[2])<<8)|p[3];
-}
 static NSString *recordingName(NSString *file){
     FILE *f=fopen(file.fileSystemRepresentation,"rb");if(!f)return nil;
     uint8_t bytes[4096];size_t n=fread(bytes,1,sizeof bytes,f);fclose(f);
@@ -106,49 +104,15 @@ static void indexAnalysis(DSKLibrary *lib,const std::atomic<bool>& stop){
         }
     }
 }
-struct Bin{float lo,mid,hi;};
-struct Wave{
-    double hz=150,duration=0;
-    std::vector<Bin> samples;
-    std::vector<double> beats;
-    bool analyzed=false;
-};
 static NSData *readAnalysis(NSString* p){
     NSDictionary *attrs=[NSFileManager.defaultManager attributesOfItemAtPath:p error:nil];
     if(attrs.fileSize>16*1024*1024)return nil;
     return [NSData dataWithContentsOfFile:p options:NSDataReadingMappedIfSafe error:nil];
 }
-template<class F> static void chunks(NSData *data,F consume){
-    auto b=(const uint8_t *)data.bytes;size_t n=data.length;
-    if(n<12||memcmp(b,"PMAI",4))return;
-    for(size_t x=be32(b+4);x+12<=n;){
-        size_t h=be32(b+x+4),l=be32(b+x+8);
-        if(h<12||l<h||l>n-x)return;
-        consume(b+x,h,l-h);x+=l;
-    }
-}
 static Wave fromRB(NSString *file){
-    Wave w;
-    chunks(readAnalysis([file.stringByDeletingPathExtension stringByAppendingPathExtension:@"EXT"]),[&](const uint8_t *p,size_t h,size_t n){
-        if(memcmp(p,"PWV5",4)||h<24||be32(p+12)!=2||n%2||be32(p+16)!=n/2||n>2*150*60*180)return;
-        w.samples.resize(n/2);w.duration=n/(2*w.hz);
-        for(size_t i=0;i<n/2;i++){
-            unsigned raw=p[h+i*2]*256+p[h+i*2+1];
-            float a=((raw>>2)&31)/31.f;
-            float mid=((raw>>10)&7)/7.f,hi=((raw>>13)&7)/7.f;
-            w.samples[i]={a,a*(.15f+.7f*mid),a*.67f*hi};
-        }
-        w.analyzed=true;
-    });
-    chunks(readAnalysis(file),[&](const uint8_t *p,size_t h,size_t n){
-        if(memcmp(p,"PQTZ",4)||n%8)return;
-        for(size_t i=0;i<n;i+=8){
-            double t=be32(p+h+i+4)*.001;
-            if(t>w.duration || (!w.beats.empty()&&t<=w.beats.back()))return;
-            w.beats.push_back(t);
-        }
-    });
-    return w;
+    NSData *ext=readAnalysis([file.stringByDeletingPathExtension stringByAppendingPathExtension:@"EXT"]);
+    NSData *dat=readAnalysis(file);
+    return decodeWave({(const uint8_t *)ext.bytes,ext.length},{(const uint8_t *)dat.bytes,dat.length});
 }
 // Fallback for renamed files or tracks with no color analysis. Read in chunks, never play audio.
 static Wave localWave(DSKSong *t,const std::atomic<bool>& stop){

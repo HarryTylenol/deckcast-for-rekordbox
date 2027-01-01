@@ -4,13 +4,21 @@
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
 
-DeckCast adds two stacked rekordbox decks to OBS Studio on macOS. Show track titles, artists, BPM, key, remaining time and scrolling waveforms over your camera feed. It runs inside OBS without screen capture or a separate server.
+DeckCast adds two stacked rekordbox decks to OBS Studio on macOS and Windows (x64 preview). Show track titles, artists, BPM, key, remaining time and scrolling waveforms over your camera feed. It runs inside OBS without screen capture or a separate server.
 
 ![Two rekordbox decks over a DJ setup in the OBS preview](docs/obs-preview.jpg)
 
 [View the overlay on its own](docs/deckcast.png)
 
 ## Install
+
+### Windows x64 preview
+
+[Install and check the overlay](windows/INSTALL.md#english) · [Build the ZIP](windows/BUILD.md)
+
+The preview targets OBS Studio 33.0.1 x64. It uses Windows UI Automation and requires local DAT and EXT analysis files with unique filenames. Live Windows integration is unverified. The v0.1.3 release is macOS only.
+
+### macOS
 
 **Apple silicon · macOS 14 or later.** Tested with OBS Studio 33.0.1 and rekordbox 7.3.0.
 

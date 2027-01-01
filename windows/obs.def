@@ -1,0 +1,27 @@
+LIBRARY obs.dll
+EXPORTS
+gs_texture_create
+gs_texture_destroy
+gs_texture_set_image
+obs_data_get_bool
+obs_data_get_int
+obs_data_get_string
+obs_data_set_default_bool
+obs_data_set_default_int
+obs_data_set_default_string
+obs_enter_graphics
+obs_get_locale
+obs_get_video_frame_time
+obs_leave_graphics
+obs_properties_add_bool
+obs_properties_add_button2
+obs_properties_add_int_slider
+obs_properties_add_path
+obs_properties_add_text
+obs_properties_create
+obs_register_source_s
+obs_source_draw
+os_gettime_ns
+text_lookup_destroy
+text_lookup_getstr
+obs_module_load_locale

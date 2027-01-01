@@ -4,13 +4,21 @@
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
 
-macOS용 OBS Studio 소스 플러그인입니다. rekordbox의 두 덱을 위아래로 배치하고 곡명, 아티스트, BPM, 키, 남은 시간과 움직이는 파형을 표시합니다. 화면 캡처나 별도의 서버 없이 OBS 안에서 동작합니다.
+macOS와 Windows(x64 프리뷰)용 OBS Studio 소스 플러그인입니다. rekordbox의 두 덱을 위아래로 배치하고 곡명, 아티스트, BPM, 키, 남은 시간과 움직이는 파형을 표시합니다. 화면 캡처나 별도의 서버 없이 OBS 안에서 동작합니다.
 
 ![OBS 미리보기에서 DJ 장비 영상 위에 표시된 두 덱의 곡 정보와 파형](docs/obs-preview.jpg)
 
 *OBS 미리보기에서 캡처한 화면입니다. [오버레이만 보기](docs/deckcast.png)*
 
 ## 설치
+
+### Windows x64 프리뷰
+
+[설치 및 동작 확인](windows/INSTALL.md#한국어) · [ZIP 빌드](windows/BUILD.md)
+
+OBS Studio 33.0.1 x64용입니다. Windows UI Automation을 사용하며 파일명이 고유한 로컬 곡의 DAT 및 EXT 분석 파일이 필요합니다. Windows 실기기 연결은 아직 검증하지 않았습니다. 기존 v0.1.3 릴리스는 macOS 전용입니다.
+
+### macOS
 
 **Apple Silicon · macOS 14 이상**에서 사용할 수 있습니다. OBS Studio 33.0.1과 rekordbox 7.3.0에서 테스트했습니다.
 

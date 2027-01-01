@@ -1,0 +1,42 @@
+name: Windows x64 preview
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'windows/**'
+      - 'Waveform.h'
+      - 'headers.py'
+      - '.github/workflows/windows.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare LLVM-MinGW and OBS Studio
+        shell: pwsh
+        run: |
+          function Expand-VerifiedArchive($Url, $Hash, $Dir) {
+            $archive = Join-Path $env:RUNNER_TEMP "$Dir.zip"
+            curl.exe --fail --location --retry 3 --silent --show-error $Url -o $archive
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash $archive).Hash -ne $Hash) {
+              throw "Download failed or checksum mismatch for $Dir"
+            }
+            Expand-Archive $archive -DestinationPath (Join-Path $env:RUNNER_TEMP $Dir)
+          }
+          Expand-VerifiedArchive 'https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/llvm-mingw-20261215-ucrt-x86_64.zip' '3a8a99a53ba23f48e8f9c41214e3170a97aeb1b0b7d9dd2eb4e2c514669a2797' 'compiler'
+          Expand-VerifiedArchive 'https://github.com/obsproject/obs-studio/releases/download/33.0.1/OBS-Studio-33.0.1-Windows-x64.zip' '0d9436451c2d772b33428e3fdae9776f071895c335de17283176306fb72651d3' 'obs'
+          $compiler = Get-ChildItem "$env:RUNNER_TEMP/compiler" -Recurse -Filter x86_64-w64-mingw32-clang++.exe | Select-Object -First 1
+          $compiler.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Append
+      - name: Build, run synthetic tests and load in libobs
+        shell: pwsh
+        run: python windows/build.py --obs "$env:RUNNER_TEMP/obs/bin/64bit/obs.dll"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeckCast-Windows-x64-preview
+          path: build/windows/DeckCast-Windows-x64-preview.zip
+          if-no-files-found: error

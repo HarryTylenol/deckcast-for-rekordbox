@@ -81,20 +81,7 @@ struct Canvas{
         // CoreGraphics paths on the OBS graphics thread are expensive at 60 fps.
         CGContextFlush(ctx);
         uint32_t *row=reinterpret_cast<uint32_t *>(pixels.data())+(index*186+87)*width;
-        for(int x=left;x<right;x++){
-            double j=(p+(x+.5-cx)/zoom)*w.hz;
-            if(j<0||j>=w.samples.size())continue;
-            size_t k=size_t(j);
-            auto a=w.samples[k],b=w.samples[std::min(k+1,w.samples.size()-1)];
-            float f=float(j-k);
-            int lo=int(68*(a.lo+f*(b.lo-a.lo))+.5);
-            int mid=int(68*(a.mid+f*(b.mid-a.mid))+.5);
-            int hi=int(68*(a.hi+f*(b.hi-a.hi))+.5);
-            for(int y=0;y<lo;y++){
-                uint32_t pixel=y<hi?0xfffff0cd:(y<mid?0xffff962e:0xff247dff);
-                row[x+y*int(width)]=row[x-(y+1)*int(width)]=pixel;
-            }
-        }
+        drawWave(row,width,w,p,zoom);
         if(bg){color(0x01040a,.19);bar(left,20,cx-left,134);}
         color(0,.6);bar(cx-3,0,6,174);color(white);bar(cx-2,0,2,174);color(0xff405b);bar(cx,0,2,174);
         CGContextRestoreGState(ctx);
